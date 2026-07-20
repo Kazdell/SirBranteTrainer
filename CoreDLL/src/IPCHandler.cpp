@@ -89,15 +89,13 @@ void IPCHandler::ProcessCommand(const std::string& json) {
         std::cout << "[IPC] Command: " << action << "\n";
     }
 
-    // ── Unload ──────────────────────────────────────────────
     if (action == "unload") {
         std::cout << "[IPC] Unload requested by Launcher.\n";
         if (hUnloadEvent) SetEvent(hUnloadEvent);
         return;
     }
 
-    // ── Get stats (Polling) ─────────────────────────────────
-    if (action == "get_stats") {
+    else if (action == "get_stats") {
         uintptr_t base = g_State.statsPtr.load();
         if (!base) return;
 
@@ -106,7 +104,6 @@ void IPCHandler::ProcessCommand(const std::string& json) {
             uintptr_t fieldPtr = SafeReadPtr(base + 0x78);
             int val = 0;
             if (fieldPtr) {
-                // Read 8 bytes but cast to int (4 bytes).
                 val = (int)SafeReadPtr(fieldPtr + m.offset);
             }
             res += ",\"" + std::string(m.name) + "\":" + std::to_string(val);
@@ -122,8 +119,7 @@ void IPCHandler::ProcessCommand(const std::string& json) {
         return;
     }
 
-    // ── Toggle cheats ────────────────────────────────────────
-    if (action == "set_cheat") {
+    else if (action == "set_cheat") {
         std::string cheat = JsonGetStr(json, "cheat");
         bool        val   = JsonGetBool(json, "value");
 
@@ -137,8 +133,7 @@ void IPCHandler::ProcessCommand(const std::string& json) {
         return;
     }
 
-    // ── Directly set a stat value ────────────────────────────
-    if (action == "set_stat") {
+    else if (action == "set_stat") {
         uintptr_t base = g_State.statsPtr.load();
         if (!base) { std::cerr << "[IPC] set_stat: no stats ptr yet.\n"; return; }
 
@@ -159,8 +154,7 @@ void IPCHandler::ProcessCommand(const std::string& json) {
         return;
     }
 
-    // ── Directly set relation value ──────────────────────────
-    if (action == "set_relation") {
+    else if (action == "set_relation") {
         int newVal = std::stoi(JsonGetStr(json, "value"));
         g_State.spoofRelationValue.store(newVal);
         g_State.currentRelation.store(newVal);

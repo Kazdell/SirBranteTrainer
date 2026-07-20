@@ -1,7 +1,5 @@
-using System;
-using System.IO.Pipes;
-using System.Threading.Tasks;
 using System.Diagnostics;
+using System.IO.Pipes;
 using System.Text;
 
 namespace LauncherUI
@@ -26,10 +24,10 @@ namespace LauncherUI
                 pipeClient = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
                 await pipeClient.ConnectAsync(timeout);
                 Debug.WriteLine("[IPC] Connected.");
-                
+
                 // Start background reader
                 _ = Task.Run(ReadLoop);
-                
+
                 return true;
             }
             catch
@@ -54,7 +52,7 @@ namespace LauncherUI
                 byte[] data = Encoding.UTF8.GetBytes(jsonPayload);
                 await pipeClient.WriteAsync(data, 0, data.Length);
                 await pipeClient.FlushAsync();
-                
+
                 Debug.WriteLine($"[IPC Client] Sent: {jsonPayload}");
             }
             catch (Exception ex)

@@ -1,11 +1,7 @@
-using System;
 using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Collections.Generic;
 
 namespace LauncherUI
 {
@@ -60,15 +56,13 @@ namespace LauncherUI
             }
         }
 
-        // ── Drag / Close ─────────────────────────────────────────────────────
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
         private void BtnClose_Click(object sender, RoutedEventArgs e) => Environment.Exit(0);
 
-        // ── Connect helper ───────────────────────────────────────────────────
         private void ResetUIState()
         {
             btnConnect.IsEnabled = true;
-            btnConnect.Content   = "⚡  CONNECT";
+            btnConnect.Content = "⚡  CONNECT";
             _connected = false;
             _pollTimer?.Stop();
             SetStatus("● UNLOADED", System.Windows.Media.Brushes.Gray);
@@ -79,9 +73,10 @@ namespace LauncherUI
             if (_connected) return;
 
             btnConnect.IsEnabled = false;
-            _injectCts           = new CancellationTokenSource();
+            _injectCts = new CancellationTokenSource();
 
-            var progress = new Progress<string>(msg => {
+            var progress = new Progress<string>(msg =>
+            {
                 lblStatus.Text = $"● {msg}";
                 lblStatus.Foreground = System.Windows.Media.Brushes.Gold;
             });
@@ -93,11 +88,10 @@ namespace LauncherUI
             {
                 SetStatus($"✖ {result.Message}", System.Windows.Media.Brushes.OrangeRed);
                 btnConnect.IsEnabled = true;
-                btnConnect.Content   = "⚡  RETRY";
+                btnConnect.Content = "⚡  RETRY";
                 return;
             }
 
-            // Step 2: Retry connecting to pipe — DLL starts pipe fast now
             SetStatus("Connecting to pipe...", System.Windows.Media.Brushes.Gold);
 
             const int maxRetries = 15;
@@ -118,19 +112,17 @@ namespace LauncherUI
             {
                 SetStatus("● PIPE TIMEOUT - retry", System.Windows.Media.Brushes.OrangeRed);
                 btnConnect.IsEnabled = true;
-                btnConnect.Content   = "⚡  RETRY CONNECT";
+                btnConnect.Content = "⚡  RETRY CONNECT";
                 _connected = false;
                 _pollTimer.Stop();
             }
         }
 
-        // ── Toggle cheat ─────────────────────────────────────────────────────
         private async void Cheat_Changed(object sender, RoutedEventArgs e)
         {
             if (!_connected) return;
             var tog = (ToggleButton)sender;
-            
-            // Check if it's the max relation toggle
+
             if (tog.Name == "togMaxRelation")
             {
                 bool maxRelVal = tog.IsChecked == true;
@@ -139,7 +131,6 @@ namespace LauncherUI
                 return;
             }
 
-            // Otherwise, it's a dynamic stat toggle
             if (tog.DataContext is Models.StatItem statItem && !string.IsNullOrEmpty(statItem.CheatId))
             {
                 bool val = tog.IsChecked == true;
@@ -148,15 +139,12 @@ namespace LauncherUI
             }
         }
 
-        // ── Set stat value (Auto on Enter/LostFocus) ─────────────────────────
         private async void TextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
-                // Remove focus to trigger lost focus or just send immediately
                 var txt = (System.Windows.Controls.TextBox)sender;
                 await SendStatUpdate(txt);
-                // Move focus to a dummy element or clear focus
                 Keyboard.ClearFocus();
             }
         }
@@ -178,16 +166,13 @@ namespace LauncherUI
             }
             else if (txt.DataContext is Models.StatItem statItem)
             {
-                // Dynamic stat item
                 await _ipc.SendCommandAsync($"{{\"action\":\"set_stat\",\"stat\":\"{statItem.Id}\",\"value\":{val}}}");
             }
         }
 
-        // ── Auto Select All on Focus ──────────────────────────────────────────
-        private void TextBox_GotFocus(object sender, RoutedEventArgs e)
+        private void StatValue_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
-            var txt = (System.Windows.Controls.TextBox)sender;
-            txt.Dispatcher.BeginInvoke(new Action(() => txt.SelectAll()));
+            if (sender is TextBox tb) tb.SelectAll();
         }
 
         private void TextBox_PreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -200,7 +185,6 @@ namespace LauncherUI
             }
         }
 
-        // ── Unload ────────────────────────────────────────────────────────────
         private async void BtnUnload_Click(object sender, RoutedEventArgs e)
         {
             _pollTimer?.Stop();
@@ -208,8 +192,7 @@ namespace LauncherUI
             if (_connected)
             {
                 await _ipc.SendCommandAsync("{\"action\":\"unload\"}");
-                // Give DLL time to process before we break the pipe
-                await Task.Delay(200); 
+                await Task.Delay(200);
             }
             _ipc.Disconnect();
             ResetUIState();
@@ -221,18 +204,17 @@ namespace LauncherUI
             _injectCts?.Cancel();
             if (_connected)
             {
-                // Synchronously wait a tiny bit to ensure message is sent
-                _ipc.SendCommandAsync("{\"action\":\"unload\"}").Wait(200);
+                _ipc.SendCommand("UNLOAD");
+                System.Threading.Thread.Sleep(50);
             }
             _ipc.Disconnect();
             base.OnClosed(e);
             Environment.Exit(0);
         }
 
-        // ── Helper ───────────────────────────────────────────────────────────
         private void SetStatus(string text, System.Windows.Media.Brush color)
         {
-            lblStatus.Text       = text;
+            lblStatus.Text = text;
             lblStatus.Foreground = color;
         }
 

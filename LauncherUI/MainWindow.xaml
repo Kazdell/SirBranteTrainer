@@ -241,10 +241,10 @@
             <Border Grid.Row="2" CornerRadius="0,0,12,12"
                     Background="{StaticResource BgPanel}" Padding="16,0">
                 <Grid>
-                    <TextBlock Foreground="{StaticResource TextMuted}"
-                               FontSize="10" FontFamily="Segoe UI"
+                    <TextBlock Foreground="{StaticResource AccentGold}"
+                               FontSize="12" FontFamily="Segoe UI" FontWeight="SemiBold"
                                VerticalAlignment="Center">
-                        <Hyperlink NavigateUri="https://github.com/SecBrain/SirBranteTrainer" RequestNavigate="Hyperlink_RequestNavigate" Foreground="{StaticResource TextMuted}" TextDecorations="None" ToolTip="Open GitHub Repository">
+                        <Hyperlink NavigateUri="https://github.com/Kazdell/SirBranteTrainer" RequestNavigate="Hyperlink_RequestNavigate" Foreground="{StaticResource AccentGold}" TextDecorations="Underline" ToolTip="Open GitHub Repository">
                             GitHub Repository
                         </Hyperlink>
                     </TextBlock>

@@ -1,8 +1,5 @@
 # SirBranteTrainer (SecBrain Trainer Framework)
 
-![Sir Brante Trainer](https://img.shields.io/badge/Status-Active-success.svg)
-![Platform](https://img.shields.io/badge/Platform-Windows-blue.svg)
-![Language](https://img.shields.io/badge/Language-C%23_WPF_|_C%2B%2B-purple.svg)
 
 **SirBranteTrainer** is a trainer framework developed for the game *The Life and Suffering of Sir Brante*. This project combines a modern user interface (WPF) with system-level memory manipulation (Internal DLL Injection) utilizing Named Pipes for communication.
 

@@ -2,21 +2,21 @@
 #include "MinHook.h"
 #include <iostream>
 
-// ============================================================
+
 // Extern Hook Guard (defined in dllmain.cpp)
-// ============================================================
+
 extern std::atomic<int>  g_ThreadsInHook;
 extern std::atomic<bool> g_isUnloading;
 
-// ============================================================
+
 // Cheat State
-// ============================================================
+
 TrainerState g_State;
 
-// ============================================================
+
 // Stat Offsets (from CT analysis)
 // Access pattern: [statsBase + fieldOffset] + 0x78 -> value (int32)
-// ============================================================
+
 namespace StatOff {
     constexpr int Willpower    = 0x10;
     constexpr int Deaths       = 0x24;
@@ -25,9 +25,9 @@ namespace StatOff {
     constexpr int HouseUnity   = 0xB8;
 }
 
-// ============================================================
+
 // Safe helpers
-// ============================================================
+
 template<typename T>
 static bool SafeRead(uintptr_t addr, T* out) {
     __try { *out = *(T*)addr; return true; }
@@ -71,11 +71,11 @@ static void ApplyStatFreeze(uintptr_t statsBase, int fieldOffset, int frozenVal)
     SafeWrite(fieldPtr + fieldOffset, frozenVal);
 }
 
-// ============================================================
+
 // Hook: ParametersManager::GetParameterValue
 // Signature (Mono x64): rcx = this (character stats object)
 // Called when player clicks Personality portrait
-// ============================================================
+
 typedef void* (*t_GetParameterValue)(void* self, void* param);
 t_GetParameterValue o_GetParameterValue = nullptr;
 
@@ -83,10 +83,8 @@ void* hk_GetParameterValue(void* self, void* param) {
     if (g_isUnloading) return o_GetParameterValue(self, param);
     g_ThreadsInHook++;
 
-    // Capture stats pointer
     g_State.statsPtr.store(reinterpret_cast<uintptr_t>(self));
 
-    // Apply stat freezes if active
     uintptr_t base = g_State.statsPtr.load();
     if (base) {
         if (g_State.freezeWillpower.load())   ApplyStatFreeze(base, StatOff::Willpower, 10);
@@ -101,9 +99,9 @@ void* hk_GetParameterValue(void* self, void* param) {
     return result;
 }
 
-// ============================================================
+
 // Hook: ParametersManager::GetCharacterRelation
-// ============================================================
+
 typedef void* (*t_GetCharacterRelation)(void* self, void* relationEntry, void* charList);
 t_GetCharacterRelation o_GetCharacterRelation = nullptr;
 
@@ -111,14 +109,11 @@ void* hk_GetCharacterRelation(void* self, void* relationEntry, void* charList) {
     if (g_isUnloading) return o_GetCharacterRelation(self, relationEntry, charList);
     g_ThreadsInHook++;
 
-    // 1. Call original function to get the real relation value
     void* originalResult = o_GetCharacterRelation(self, relationEntry, charList);
     int realValue = (int)(intptr_t)originalResult;
 
-    // 2. Safely capture the real value for the UI to display
     g_State.currentRelation.store(realValue);
 
-    // 3. Spoof if cheat is active
     if (g_State.maxRelation.load()) {
         int spoofVal = g_State.spoofRelationValue.load();
         g_ThreadsInHook--;
@@ -129,9 +124,9 @@ void* hk_GetCharacterRelation(void* self, void* relationEntry, void* charList) {
     return originalResult;
 }
 
-// ============================================================
+
 // Install / Remove
-// ============================================================
+
 bool InstallHooks(void* getParamValueAddr, void* getCharRelationAddr) {
     if (MH_Initialize() != MH_OK) {
         std::cerr << "[GameHooks] MH_Initialize failed.\n";

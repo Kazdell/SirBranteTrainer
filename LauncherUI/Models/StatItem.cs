@@ -28,7 +28,7 @@ namespace LauncherUI.Models
         public string Id { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public bool HasFreeze { get; set; } = true;
-        
+
         // Cheat action ID sent to IPC (e.g., "freeze_willpower")
         public string CheatId { get; set; } = string.Empty;
 

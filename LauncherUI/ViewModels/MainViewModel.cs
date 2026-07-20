@@ -1,9 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text.Json;
 using LauncherUI.Models;
+using System.Collections.ObjectModel;
+using System.Text.Json;
 
 namespace LauncherUI.ViewModels
 {
