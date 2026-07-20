@@ -3,14 +3,14 @@
 
 **SirBranteTrainer** is a trainer framework developed for the game *The Life and Suffering of Sir Brante*. This project combines a modern user interface (WPF) with system-level memory manipulation (Internal DLL Injection) utilizing Named Pipes for communication.
 
-⚠️ **DISCLAIMER:** 
+ **DISCLAIMER:** 
 > This project is created **STRICTLY FOR EDUCATIONAL AND RESEARCH PURPOSES ONLY**. 
 > The primary goal is to study memory architecture, basic Reverse Engineering techniques, and Inter-Process Communication (IPC) between C# and C++. 
 > Please do not use this project for commercial purposes or to ruin the gaming experience of others. Please support the developers by purchasing the game!
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 The project is divided into 2 core components that operate independently and communicate via **Named Pipes**:
 
@@ -26,7 +26,7 @@ The project is divided into 2 core components that operate independently and com
 
 ---
 
-## 🚀 Usage Instructions
+##  Usage Instructions
 
 ### 1. Building the Project
 
@@ -52,7 +52,7 @@ To compile the project from source, you will need:
 
 ---
 
-## 🛠️ Technologies Used
+##  Technologies Used
 - **.NET 8 WPF**: Modern UI Framework.
 - **MinHook**: X86/X64 API Hooking Library.
 - **C++17**: System-level Memory Manipulation.
